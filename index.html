@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>留子厨房 LZ Kitchen</title>
-<script src="https://fastly.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <style>
   :root{
     --bg:#ffffff;--ink:#1f2622;--ink-2:#6b726c;--ink-3:#9aa19b;--line:#eceeed;
@@ -37,17 +36,17 @@
   .cart-entry svg{width:25px;height:25px;}
   .cart-entry .badge{position:absolute;top:-3px;right:-5px;background:var(--price);color:#fff;font-size:10.5px;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 5px;font-weight:600;}
 
-  .group-label{padding:14px 20px 10px;font-size:12.5px;color:var(--ink-3);letter-spacing:.05em;}
-
-  .menu-list{padding:0 16px;display:flex;flex-direction:column;gap:14px;}
+  .menu-list{padding:16px;display:flex;flex-direction:column;gap:14px;}
   .menu-card{display:flex;gap:14px;border:1px solid var(--line);border-radius:var(--radius);padding:14px;cursor:pointer;background:var(--bg);transition:all .25s ease;animation:rise .5s ease both;}
   .menu-card:active{transform:scale(.98);background:#fafbfa;}
   @keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  .menu-card.sold-out{opacity:.45;pointer-events:none;}
   .menu-thumb{width:96px;height:96px;border-radius:14px;flex-shrink:0;overflow:hidden;background:linear-gradient(135deg,#f3f0e9,#e9efe9);display:flex;align-items:center;justify-content:center;gap:6px;}
   .menu-thumb img{width:100%;height:100%;object-fit:cover;}
   .menu-thumb.dual img{width:47%;}
   .menu-info{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-width:0;}
-  .menu-info .n{font-size:16px;font-weight:600;}
+  .menu-info .n{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .sold-badge{font-size:11px;font-weight:600;color:var(--ink-2);background:#f1f3f1;border-radius:10px;padding:2px 10px;letter-spacing:.03em;}
   .menu-info .d{font-size:12px;color:var(--ink-3);margin-top:4px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
   .menu-info .p{font-size:14.5px;font-weight:700;color:var(--price);margin-top:6px;}
 
@@ -94,8 +93,8 @@
 
   .field{padding:20px 20px 0;}
   .field-label{font-size:13px;color:var(--ink-3);margin-bottom:12px;letter-spacing:.03em;}
-  .field input{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13.5px;font-family:inherit;color:var(--ink);background:#fafbfa;outline:none;transition:border-color .25s ease,background .25s ease;}
-  .field input:focus{border-color:var(--green-mid);background:#fff;}
+  .field input,.field select{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13.5px;font-family:inherit;color:var(--ink);background:#fafbfa;outline:none;transition:border-color .25s ease,background .25s ease;}
+  .field input:focus,.field select:focus{border-color:var(--green-mid);background:#fff;}
   .field input::placeholder{color:var(--ink-3);}
   .note{padding:20px 20px 0;}
   .note textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13.5px;font-family:inherit;color:var(--ink);background:#fafbfa;resize:none;outline:none;transition:border-color .25s ease,background .25s ease;}
@@ -104,20 +103,39 @@
 
   .empty{padding:60px 20px;text-align:center;color:var(--ink-3);font-size:14px;}
 
-  .receipt-wrap{padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px;}
-  .receipt-tip{font-size:13.5px;color:var(--ink-2);text-align:center;line-height:1.6;}
-  .receipt-img{width:100%;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.1);}
-  .receipt-panel{width:100%;background:#fff;border:1px dashed var(--line);border-radius:16px;padding:22px 20px;}
-  .rp-head{text-align:center;border-bottom:1px dashed var(--line);padding-bottom:14px;margin-bottom:14px;}
-  .rp-head .rp-title{font-size:18px;font-weight:700;color:var(--green);}
-  .rp-head .rp-sub{font-size:12px;color:var(--ink-3);margin-top:4px;}
-  .rp-meta{font-size:13px;color:var(--ink-2);line-height:1.9;}
-  .rp-items{margin:14px 0;display:flex;flex-direction:column;gap:12px;}
-  .rp-item .ri-top{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;}
-  .rp-item .ri-opts{font-size:12px;color:var(--ink-2);margin-top:3px;line-height:1.6;}
-  .rp-note{font-size:13px;color:var(--ink-2);border-top:1px dashed var(--line);padding-top:12px;margin-top:12px;line-height:1.6;}
-  .rp-total{display:flex;justify-content:space-between;font-size:15px;font-weight:700;border-top:1px dashed var(--line);padding-top:12px;margin-top:12px;color:var(--price);}
-  .receipt-actions{display:flex;flex-direction:column;gap:10px;width:100%;}
+  .summary-panel{margin:16px 20px 0;background:#fff;border:1px dashed var(--line);border-radius:16px;padding:22px 20px;}
+  .sp-head{text-align:center;border-bottom:1px dashed var(--line);padding-bottom:14px;margin-bottom:14px;}
+  .sp-head .sp-title{font-size:18px;font-weight:700;color:var(--green);}
+  .sp-head .sp-sub{font-size:12px;color:var(--ink-3);margin-top:4px;}
+  .sp-meta{font-size:13px;color:var(--ink-2);line-height:1.9;}
+  .sp-items{margin:14px 0;display:flex;flex-direction:column;gap:12px;}
+  .sp-item .ri-top{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;}
+  .sp-item .ri-opts{font-size:12px;color:var(--ink-2);margin-top:3px;line-height:1.6;}
+  .sp-note{font-size:13px;color:var(--ink-2);border-top:1px dashed var(--line);padding-top:12px;margin-top:12px;line-height:1.6;}
+  .sp-total{display:flex;justify-content:space-between;font-size:15px;font-weight:700;border-top:1px dashed var(--line);padding-top:12px;margin-top:12px;color:var(--price);}
+
+  .pay-list{padding:16px 20px 0;display:flex;flex-direction:column;gap:14px;}
+  .pay-card{border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;gap:14px;align-items:center;}
+  .pay-card.pay-group{flex-direction:column;align-items:stretch;gap:12px;}
+  .pay-qr{width:84px;height:84px;border-radius:12px;overflow:hidden;background:#f6f7f6;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+  .pay-qr img{width:100%;height:100%;object-fit:cover;}
+  .pay-qr .pending{font-size:10.5px;color:var(--ink-3);text-align:center;padding:8px;line-height:1.5;}
+  .pay-info{flex:1;min-width:0;}
+  .pay-name{font-size:15px;font-weight:600;}
+  .pay-note{font-size:12px;color:var(--ink-3);margin-top:4px;line-height:1.5;}
+  .pay-link{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:var(--green);background:var(--green-soft);border-radius:14px;padding:8px 14px;text-decoration:none;}
+  .qr-row{display:flex;gap:12px;justify-content:center;}
+  .qr-box{display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .qr-box img{width:128px;height:128px;border-radius:12px;object-fit:cover;}
+  .qr-box span{font-size:12px;color:var(--ink-2);}
+  .pay-hint{padding:14px 20px 0;font-size:12.5px;color:var(--ink-2);line-height:1.6;text-align:center;}
+
+  .done-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;}
+  .done-icon{width:64px;height:64px;border-radius:50%;background:var(--green-soft);display:flex;align-items:center;justify-content:center;}
+  .done-icon svg{width:32px;height:32px;stroke:var(--green);}
+  .done-title{font-size:19px;font-weight:700;}
+  .done-sub{font-size:13.5px;color:var(--ink-2);line-height:1.7;}
+  .done-ref{font-size:13px;color:var(--ink-2);background:#f6f7f6;border-radius:12px;padding:10px 16px;}
 
   .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(10px);background:rgba(31,38,34,.92);color:#fff;font-size:13.5px;padding:11px 18px;border-radius:22px;opacity:0;pointer-events:none;transition:all .3s ease;z-index:50;white-space:nowrap;max-width:88%;}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
@@ -202,11 +220,8 @@
         <input id="order-room" autocomplete="off">
       </div>
       <div class="field">
-        <div class="field-label" id="l-delivery"></div>
-        <div class="chips" id="chips-delivery">
-          <div class="chip on" data-d="asap"></div>
-          <div class="chip" data-d="preorder"></div>
-        </div>
+        <div class="field-label" id="l-slot"></div>
+        <select id="order-slot"></select>
       </div>
       <div class="note">
         <textarea id="order-note" placeholder="备注"></textarea>
@@ -217,27 +232,46 @@
         <div class="t-label" id="l-grand"></div>
         <div class="t-price" id="grand-total"></div>
       </div>
-      <button class="btn" id="submit-btn" onclick="generateReceipt()"></button>
+      <button class="btn" id="submit-btn" onclick="goPay()"></button>
     </div>
   </div>
 
-  <div class="view" id="view-receipt">
+  <div class="view" id="view-pay">
     <div class="nav">
       <div class="back" onclick="go('confirm')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
       </div>
-      <div class="title" id="t-receipt"></div>
+      <div class="title" id="t-pay"></div>
       <div class="placeholder"></div>
     </div>
     <div class="view-scroll">
-      <div class="receipt-wrap">
-        <div class="receipt-tip" id="receipt-tip"></div>
-        <img class="receipt-img" id="receipt-img" alt="订单小票" style="display:none">
-        <div class="receipt-panel" id="receipt-panel"></div>
-        <div class="receipt-actions">
-          <button class="btn" id="b-copy" onclick="copyOrderText()"></button>
-          <button class="btn ghost" id="b-home" onclick="go('home')"></button>
+      <div class="summary-panel" id="pay-panel"></div>
+      <div class="field">
+        <div class="field-label" id="pay-methods"></div>
+      </div>
+      <div class="pay-list" id="pay-list"></div>
+      <div class="pay-hint" id="pay-hint"></div>
+    </div>
+    <div class="footer">
+      <button class="btn" id="b-paid" onclick="finishOrder()"></button>
+    </div>
+  </div>
+
+  <div class="view" id="view-done">
+    <div class="nav">
+      <div class="placeholder"></div>
+      <div class="title" id="t-done"></div>
+      <div class="placeholder"></div>
+    </div>
+    <div class="view-scroll">
+      <div class="done-wrap">
+        <div class="done-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
         </div>
+        <div class="done-title" id="done-title"></div>
+        <div class="done-ref" id="done-ref"></div>
+        <div class="done-sub" id="done-sub"></div>
+        <button class="btn ghost" id="b-home" onclick="go('home')"></button>
       </div>
     </div>
   </div>
@@ -246,127 +280,91 @@
 <div class="toast" id="toast"></div>
 
 <script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxiE3dwrXL-rv9TIpqs1S21T0UxCFTn2gXEGqaId5rvbTUasdzynmJm_6UKG8d8hCKStA/exec";
+
   const I18N = {
     zh: {
-      menu: "菜单", detail: "菜品详情", confirm: "确认订单", receipt: "订单小票",
+      menu: "菜单", detail: "菜品详情", confirm: "确认订单", pay: "支付订单", done: "下单成功",
       avoid: "忌口（不加）", temp: "冷热", qty: "份数", subtotal: "小计", add: "加",
-      empty: "还没有点菜", grand: "合计", genReceipt: "生成订单小票",
-      room: "门牌号", delivery: "期望送达时间", asap: "尽快送达", preorder: "预定（时间写在备注）",
-      note: "备注", notePreorder: "填写期望送达时间，例如 18:30",
-      receiptTip: "复制文字或长按图片发给店主下单！",
-      copied: "订单文字已复制", added: "已加入",
-      imgFail: "图片生成失败，可直接复制文字发送", backHome: "返回菜单", copyText: "复制订单文字",
-      sweetness: "糖度", size: "规格", rice: "炒饭", drinks: "饮品",
-      newOrder: "新订单", orderTime: "下单时间", deliveryLbl: "送达方式", noteLbl: "备注", totalLbl: "合计",
-      items: "菜品明细", none: "无"
+      empty: "还没有点菜", grand: "合计", goPay: "去支付",
+      room: "门牌号", slot: "预约送达时间", slotPh: "请选择送达时段",
+      note: "备注", none: "无",
+      sweetness: "糖度",
+      newOrder: "新订单", orderTime: "下单时间", slotLbl: "送达时段", noteLbl: "备注", totalLbl: "合计", items: "菜品明细",
+      payMethods: "支付方式", rmb: "人民币支付", gbp: "英镑支付", wechat: "微信支付", alipay: "支付宝", monzo: "Monzo",
+      qrPending: "收款码待上传", payNow: "前往支付",
+      payRefHint: "请在付款后点击提交订单",
+      paid: "提交订单", submitting: "正在提交订单…", submitFail: "网络异常，请检查后重试",
+      doneSub: "我们会按所选时段为你送达", orderRef: "订单编号",
+      soldOut: "已下架", roomReq: "请填写门牌号", slotReq: "请选择送达时段", added: "已加入", backHome: "返回菜单"
     },
     en: {
-      menu: "Menu", detail: "Details", confirm: "Checkout", receipt: "Receipt",
+      menu: "Menu", detail: "Details", confirm: "Checkout", pay: "Payment", done: "Order placed",
       avoid: "Exclusions", temp: "Hot / Ice", qty: "Qty", subtotal: "Subtotal", add: "Add",
-      empty: "No items yet", grand: "Total", genReceipt: "Generate receipt",
-      room: "Room no.", delivery: "Delivery", asap: "ASAP", preorder: "Scheduled (time in note)",
-      note: "Note", notePreorder: "Preferred time, e.g. 18:30",
-      receiptTip: "Copy the text, or long-press the image and send it to me to order!",
-      copied: "Order text copied", added: "Added",
-      imgFail: "Image failed; you can copy text instead", backHome: "Back to menu", copyText: "Copy order text",
-      sweetness: "Sugar level", size: "Option", rice: "Meal", drinks: "Drinks",
-      newOrder: "New order", orderTime: "Order time", deliveryLbl: "Delivery", noteLbl: "Note", totalLbl: "Total",
-      items: "Items", none: "None"
+      empty: "No items yet", grand: "Total", goPay: "Go to payment",
+      room: "Room Num.", slot: "Delivery slot", slotPh: "Choose a time slot",
+      note: "Note", none: "None",
+      sweetness: "Sugar level",
+      newOrder: "New order", orderTime: "Order time", slotLbl: "Slot", noteLbl: "Note", totalLbl: "Total", items: "Items",
+      payMethods: "Payment method", rmb: "RMB payment", gbp: "GBP payment", wechat: "WeChat Pay", alipay: "Alipay", monzo: "Monzo",
+      qrPending: "QR pending", payNow: "Pay now",
+      payRefHint: "Please click here to submit the order after your payment",
+      paid: "Submit order", submitting: "Submitting order…", submitFail: "Network error, please retry",
+      doneSub: "We will deliver in your chosen slot", orderRef: "Order ID",
+      soldOut: "Sold Out", roomReq: "Please enter room number", slotReq: "Please choose a delivery slot", added: "Added", backHome: "Back to menu"
     }
+  };
+
+  const SLOTS = ["8:00-8:20", "8:20-8:40", "8:40-9:00", "9:00-9:20", "9:20-9:40"];
+
+  const PAY_CONFIG = {
+    links: { monzo: "https://monzo.me/haowenzhong4?h=ynI2ke" },
+    qr: { wechat: "pay-wechat.webp", alipay: "pay-alipay.webp" }
   };
 
   const MENU = [
     {
-      gid: "rice",
-      items: [
-        {
-          id: 1, name: { zh: "牛肉末蛋炒饭", en: "Fried Rice with Beef Mince" },
-          img: "friedrice.webp", cny: 47, gbp: 5.5,
-          desc: {
-            zh: ["米饭、鸡蛋、牛肉末、洋葱、小葱、蒜酥等", "默认微微辣"],
-            en: ["Rice, Egg, Beef Mince, Onion, Spring Onion, Garlic", "Default - Tiny little spicy"]
-          },
-          avoids: [
-            { zh: "不加小葱", en: "No Spring Onion" },
-            { zh: "不加洋葱", en: "No Onion" },
-            { zh: "不加蒜酥", en: "No Garlic" }
-          ],
-          temps: [], opts: null
-        }
-      ]
+      id: 1, soldOut: true,
+      name: { zh: "牛肉末蛋炒饭", en: "Fried Rice with Beef Mince" },
+      img: "friedrice.webp", cny: 47, gbp: 5.5,
+      desc: { zh: ["米饭、鸡蛋、牛肉末、洋葱、小葱、蒜酥等", "默认微微辣"], en: ["Rice, Egg, Beef Mince, Onion, Spring Onion, Garlic", "Default - Tiny little spicy"] },
+      avoids: [{ zh: "不加小葱", en: "No Spring Onion" }, { zh: "不加洋葱", en: "No Onion" }, { zh: "不加蒜酥", en: "No Garlic" }],
+      temps: [], opts: null
     },
     {
-      gid: "drinks",
-      items: [
-        {
-          id: 2, name: { zh: "抹茶拿铁", en: "Matcha Latte" },
-          imgs: { "热": "hotmatcha.webp", "冰": "icematcha.webp" },
-          cny: 17, gbp: 2,
-          desc: {
-            zh: ["不含咖啡！不含咖啡！"],
-            en: ["No Coffee Included but Caffeine!"]
-          },
-          avoids: [],
-          temps: [{ zh: "热", en: "Hot" }, { zh: "冰", en: "Iced" }],
-          opts: { l: "sweetness", values: [
-            { zh: "全糖", en: "full" }, { zh: "半糖", en: "half" }, { zh: "无糖", en: "none" }
-          ] }
-        },
-        {
-          id: 3, name: { zh: "拿铁咖啡", en: "Latte Coffee" },
-          imgs: { "热": "hotcoffee.webp", "冰": "icecoffee.webp" },
-          cny: 17, gbp: 2,
-          desc: {
-            zh: ["只是一杯平平无奇的咖啡"],
-            en: ["Just a simple coffee"]
-          },
-          avoids: [],
-          temps: [{ zh: "热", en: "Hot" }, { zh: "冰", en: "Iced" }],
-          opts: { l: "sweetness", values: [
-            { zh: "全糖", en: "full" }, { zh: "半糖", en: "half" }, { zh: "无糖", en: "none" }
-          ] }
-        },
-        {
-          id: 4, name: { zh: "经典奶茶", en: "Classic Milk Tea" },
-          imgs: { "热": "hotmilktea.webp", "冰": "icemilktea.webp" },
-          cny: 12, gbp: 1.5,
-          desc: {
-            zh: ["茶叶✖牛奶"],
-            en: ["Tea ✖ Milk"]
-          },
-          avoids: [],
-          temps: [{ zh: "热", en: "Hot" }, { zh: "冰", en: "Iced" }],
-          opts: { l: "sweetness", values: [
-            { zh: "全糖", en: "full" }, { zh: "半糖", en: "half" }, { zh: "无糖", en: "none" }
-          ] }
-        },
-        {
-          id: 5, name: { zh: "红枣牛奶", en: "Date (Jujube) Milk" },
-          img: "datemilk.webp",
-          cny: 12, gbp: 1.5,
-          desc: {
-            zh: ["默认温热"],
-            en: ["Default - Warm"]
-          },
-          avoids: [], temps: [],
-          opts: { l: "sweetness", values: [
-            { zh: "常规", en: "regular" }, { zh: "额外加糖", en: "extra sugar" }
-          ] }
-        },
-        {
-          id: 6, name: { zh: "可乐", en: "Cola" },
-          img: "cola.webp",
-          cny: 8, gbp: 1,
-          desc: {
-            zh: ["单点两杯起送哦"],
-            en: ["Two cups at least If only ordered this"]
-          },
-          avoids: [], temps: [],
-          opts: { l: "sweetness", values: [
-            { zh: "常规", en: "regular" }, { zh: "无糖", en: "Zero" }
-          ] }
-        }
-      ]
+      id: 2, name: { zh: "抹茶拿铁", en: "Matcha Latte" },
+      imgs: { "热": "hotmatcha.webp", "冰": "icematcha.webp" }, cny: 17, gbp: 2,
+      desc: { zh: ["不含咖啡！不含咖啡！"], en: ["No Coffee Included but Caffeine!"] },
+      avoids: [], temps: [{ zh: "热", en: "Hot" }, { zh: "冰", en: "Iced" }],
+      opts: { l: "sweetness", values: [{ zh: "全糖", en: "full" }, { zh: "半糖", en: "half" }, { zh: "无糖", en: "none" }] }
+    },
+    {
+      id: 3, name: { zh: "拿铁咖啡", en: "Latte Coffee" },
+      imgs: { "热": "hotcoffee.webp", "冰": "icecoffee.webp" }, cny: 17, gbp: 2,
+      desc: { zh: ["只是一杯平平无奇的咖啡"], en: ["Just a simple coffee"] },
+      avoids: [], temps: [{ zh: "热", en: "Hot" }, { zh: "冰", en: "Iced" }],
+      opts: { l: "sweetness", values: [{ zh: "全糖", en: "full" }, { zh: "半糖", en: "half" }, { zh: "无糖", en: "none" }] }
+    },
+    {
+      id: 4, name: { zh: "经典奶茶", en: "Classic Milk Tea" },
+      imgs: { "热": "hotmilktea.webp", "冰": "icemilktea.webp" }, cny: 17, gbp: 2,
+      desc: { zh: ["茶叶✖牛奶"], en: ["Tea ✖ Milk"] },
+      avoids: [], temps: [{ zh: "热", en: "Hot" }, { zh: "冰", en: "Iced" }],
+      opts: { l: "sweetness", values: [{ zh: "全糖", en: "full" }, { zh: "半糖", en: "half" }, { zh: "无糖", en: "none" }] }
+    },
+    {
+      id: 5, name: { zh: "红枣牛奶", en: "Date (Jujube) Milk" },
+      img: "datemilk.webp", cny: 17, gbp: 2,
+      desc: { zh: ["默认温热"], en: ["Default - Warm"] },
+      avoids: [], temps: [],
+      opts: { l: "sweetness", values: [{ zh: "常规", en: "regular" }, { zh: "额外加糖", en: "extra sugar" }] }
+    },
+    {
+      id: 6, name: { zh: "可乐", en: "Cola" },
+      img: "cola.webp", cny: 8, gbp: 1,
+      desc: { zh: [], en: [] },
+      avoids: [], temps: [],
+      opts: { l: "sweetness", values: [{ zh: "常规", en: "regular" }, { zh: "无糖", en: "Zero" }] }
     }
   ];
 
@@ -374,9 +372,9 @@
   let cart = [];
   let dish = null;
   let cur = { avoids: [], temp: null, opt: null, qty: 1 };
-  let deliveryType = "asap";
   let currentOrder = null;
   let currentView = "home";
+  let submitting = false;
 
   function t(k) { return (I18N[LANG] && I18N[LANG][k]) || I18N.zh[k] || k; }
   function tr(o) { return o ? (LANG === "en" ? o.en : o.zh) : ""; }
@@ -396,24 +394,30 @@
     document.getElementById("t-menu").textContent = t("menu");
     document.getElementById("t-detail").textContent = t("detail");
     document.getElementById("t-confirm").textContent = t("confirm");
-    document.getElementById("t-receipt").textContent = t("receipt");
+    document.getElementById("t-pay").textContent = t("pay");
+    document.getElementById("t-done").textContent = t("done");
     document.getElementById("l-avoid").textContent = t("avoid");
     document.getElementById("l-temp").textContent = t("temp");
     document.getElementById("l-qty").textContent = t("qty");
     document.getElementById("l-subtotal").textContent = t("subtotal");
     document.getElementById("b-add").textContent = t("add");
     document.getElementById("l-room").textContent = t("room");
-    document.getElementById("l-delivery").textContent = t("delivery");
+    document.getElementById("l-slot").textContent = t("slot");
     document.getElementById("l-grand").textContent = t("grand");
-    document.getElementById("submit-btn").textContent = t("genReceipt");
-    document.getElementById("receipt-tip").textContent = t("receiptTip");
-    document.getElementById("b-copy").textContent = t("copyText");
+    document.getElementById("submit-btn").textContent = t("goPay");
+    document.getElementById("pay-methods").textContent = t("payMethods");
+    document.getElementById("pay-hint").textContent = t("payRefHint");
+    document.getElementById("b-paid").textContent = t("paid");
     document.getElementById("b-home").textContent = t("backHome");
-    document.querySelectorAll("#chips-delivery .chip").forEach(el => {
-      el.textContent = t(el.dataset.d);
-    });
-    const note = document.getElementById("order-note");
-    note.placeholder = deliveryType === "preorder" ? t("notePreorder") : t("note");
+    document.getElementById("order-note").placeholder = t("note");
+    renderSlotOptions();
+  }
+
+  function renderSlotOptions() {
+    const sel = document.getElementById("order-slot");
+    const prev = sel.value;
+    sel.innerHTML = `<option value="">${t("slotPh")}</option>` + SLOTS.map(s => `<option value="${s}">${s}</option>`).join("");
+    sel.value = prev;
   }
 
   function switchLang() {
@@ -421,7 +425,8 @@
     applyStaticI18n();
     if (currentView === "home") renderMenu();
     else if (currentView === "confirm") renderCart();
-    else if (currentView === "receipt" && currentOrder) renderReceiptPanel(currentOrder);
+    else if (currentView === "pay" && currentOrder) { renderSummary(currentOrder); renderPayMethods(); }
+    else if (currentView === "done" && currentOrder) renderDone();
     else if (currentView === "detail" && dish) openDetail(dish.id);
   }
 
@@ -435,45 +440,32 @@
 
   function renderMenu() {
     const scroll = document.getElementById("menu-scroll");
-    scroll.innerHTML = MENU.map(section => `
-      <div class="group-label">${t(section.gid)}</div>
-      <div class="menu-list">
-        ${section.items.map(it => {
-          const sources = it.imgs ? [it.imgs["热"], it.imgs["冰"]] : [it.img];
-          const imgs = sources.map(src => `<img src="${src}" alt="${tr(it.name)}" onerror="this.style.display='none'">`).join("");
-          return `
-          <div class="menu-card" onclick="openDetail(${it.id})">
-            <div class="menu-thumb ${sources.length > 1 ? "dual" : ""}">${imgs}</div>
-            <div class="menu-info">
-              <div class="n">${tr(it.name)}</div>
-              <div class="d">${it.desc[langKey()].join("；")}</div>
-              <div class="p">${fmtPrice(it.cny, it.gbp)}</div>
-            </div>
-          </div>`;
-        }).join("")}
-      </div>`).join("");
+    scroll.innerHTML = MENU.map(it => {
+      const sources = it.imgs ? [it.imgs["热"], it.imgs["冰"]] : [it.img];
+      const imgs = sources.map(src => `<img src="${src}" alt="${tr(it.name)}" onerror="this.style.display='none'">`).join("");
+      const desc = it.desc[langKey()].join("；");
+      return `
+        <div class="menu-card ${it.soldOut ? "sold-out" : ""}" ${it.soldOut ? "" : `onclick="openDetail(${it.id})"`}>
+          <div class="menu-thumb ${sources.length > 1 ? "dual" : ""}">${imgs}</div>
+          <div class="menu-info">
+            <div class="n">${tr(it.name)}${it.soldOut ? `<span class="sold-badge">${t("soldOut")}</span>` : ""}</div>
+            ${desc ? `<div class="d">${desc}</div>` : `<div class="d"></div>`}
+            <div class="p">${fmtPrice(it.cny, it.gbp)}</div>
+          </div>
+        </div>`;
+    }).join("");
     const count = cart.reduce((s, i) => s + i.qty, 0);
     const badge = document.getElementById("cart-badge");
     badge.style.display = count > 0 ? "flex" : "none";
     badge.textContent = count;
   }
 
-  function findDish(id) {
-    for (const s of MENU) {
-      const hit = s.items.find(i => i.id === id);
-      if (hit) return hit;
-    }
-    return null;
-  }
+  function findDish(id) { return MENU.find(i => i.id === id) || null; }
 
   function openDetail(id) {
     dish = findDish(id);
-    cur = {
-      avoids: [],
-      temp: dish.temps[0] || null,
-      opt: dish.opts ? dish.opts.values[0] : null,
-      qty: 1
-    };
+    if (!dish || dish.soldOut) return;
+    cur = { avoids: [], temp: dish.temps[0] || null, opt: dish.opts ? dish.opts.values[0] : null, qty: 1 };
 
     document.getElementById("d-img").alt = tr(dish.name);
     document.getElementById("d-name").textContent = tr(dish.name);
@@ -543,20 +535,14 @@
     if (i >= 0) { cur.avoids.splice(i, 1); el.classList.remove("on"); }
     else { cur.avoids.push(a); el.classList.add("on"); }
   }
-  function changeQty(d) {
-    cur.qty = Math.max(1, Math.min(9, cur.qty + d));
-    syncQty();
-  }
+  function changeQty(d) { cur.qty = Math.max(1, Math.min(9, cur.qty + d)); syncQty(); }
   function syncQty() {
     document.getElementById("qty").textContent = cur.qty;
     document.getElementById("minus").disabled = cur.qty <= 1;
     updateSubtotal();
   }
   function linePrice() {
-    return {
-      cny: dish.cny * cur.qty,
-      gbp: Math.round(dish.gbp * cur.qty * 10) / 10
-    };
+    return { cny: dish.cny * cur.qty, gbp: Math.round(dish.gbp * cur.qty * 10) / 10 };
   }
   function updateSubtotal() {
     const p = linePrice();
@@ -565,11 +551,7 @@
 
   function addToCart() {
     const p = linePrice();
-    cart.push({
-      id: dish.id, name: dish.name,
-      avoids: [...cur.avoids], temp: cur.temp, opt: cur.opt,
-      qty: cur.qty, lineCny: p.cny, lineGbp: p.gbp
-    });
+    cart.push({ id: dish.id, name: dish.name, avoids: [...cur.avoids], temp: cur.temp, opt: cur.opt, qty: cur.qty, lineCny: p.cny, lineGbp: p.gbp });
     toast(t("added"));
     go("home");
   }
@@ -602,114 +584,128 @@
     document.getElementById("grand-total").textContent = fmtPrice(totalCny, totalGbp);
   }
 
-  function initDelivery() {
-    document.querySelectorAll("#chips-delivery .chip").forEach(el => {
-      el.onclick = () => {
-        document.querySelectorAll("#chips-delivery .chip").forEach(c => c.classList.remove("on"));
-        el.classList.add("on");
-        deliveryType = el.dataset.d;
-        document.getElementById("order-note").placeholder = deliveryType === "preorder" ? t("notePreorder") : t("note");
-      };
-    });
-  }
-
-  function buildOrder() {
-    const room = document.getElementById("order-room").value.trim();
-    const note = document.getElementById("order-note").value.trim();
-    const totalCny = cart.reduce((s, i) => s + i.lineCny, 0);
-    const totalGbp = Math.round(cart.reduce((s, i) => s + i.lineGbp, 0) * 10) / 10;
-    return {
-      id: "LZ-" + Date.now().toString().slice(-6),
-      time: new Date().toLocaleString(LANG === "en" ? "en-GB" : "zh-CN", { hour12: false }),
-      room, note, delivery: deliveryType,
-      items: cart.map(it => ({ ...it })),
-      totalCny, totalGbp
-    };
-  }
-
   function orderOptList(it) {
     return [...it.avoids, ...(it.temp ? [it.temp] : []), ...(it.opt ? [it.opt] : [])].map(tr);
   }
 
-  function buildOrderText(o) {
-    const lines = o.items.map((it, i) => {
-      const opts = orderOptList(it);
-      const optStr = opts.length ? `（${opts.join("，")}）` : "";
-      return `${i + 1}. ${tr(it.name)} ×${it.qty}${optStr}　${fmtPrice(it.lineCny, it.lineGbp)}`;
-    });
-    const join = LANG === "en" ? "\n" : "\n";
-    return [
-      `【留子厨房 LZ Kitchen】${t("newOrder")} ${o.id}`,
-      `${t("orderTime")}: ${o.time}`,
-      `${t("room")}: ${o.room || t("none")}`,
-      `${t("deliveryLbl")}: ${t(o.delivery)}`,
-      ``,
-      `${t("items")}:`,
-      ...lines,
-      ``,
-      `${t("noteLbl")}: ${o.note || t("none")}`,
-      `${t("totalLbl")}: ${fmtPrice(o.totalCny, o.totalGbp)}`
-    ].join(join);
+  function goPay() {
+    if (cart.length === 0) { toast(t("empty")); return; }
+    const room = document.getElementById("order-room").value.trim();
+    const slot = document.getElementById("order-slot").value;
+    const note = document.getElementById("order-note").value.trim();
+    if (!room) { toast(t("roomReq")); return; }
+    if (!slot) { toast(t("slotReq")); return; }
+    const totalCny = cart.reduce((s, i) => s + i.lineCny, 0);
+    const totalGbp = Math.round(cart.reduce((s, i) => s + i.lineGbp, 0) * 10) / 10;
+    currentOrder = {
+      id: "LZ-" + Date.now().toString().slice(-6),
+      time: new Date().toLocaleString(LANG === "en" ? "en-GB" : "zh-CN", { hour12: false }),
+      room, slot, note,
+      items: cart.map(it => ({ ...it })),
+      totalCny, totalGbp
+    };
+    renderSummary(currentOrder);
+    renderPayMethods();
+    go("pay");
   }
 
-  function renderReceiptPanel(o) {
+  function orderItemsText(o) {
+    return o.items.map((it, i) => {
+      const opts = orderOptList(it).join("，");
+      const price = fmtPrice(it.lineCny, it.lineGbp);
+      return `${i + 1}. ${tr(it.name)} ×${it.qty}${opts ? "（" + opts + "）" : ""} ${price}`;
+    }).join("\n");
+  }
+
+  function renderSummary(o) {
     const items = o.items.map((it, i) => {
       const opts = orderOptList(it);
       return `
-        <div class="rp-item">
+        <div class="sp-item">
           <div class="ri-top"><span>${i + 1}. ${tr(it.name)} ×${it.qty}</span><span>${fmtPrice(it.lineCny, it.lineGbp)}</span></div>
           ${opts.length ? `<div class="ri-opts">${opts.join("，")}</div>` : ""}
         </div>`;
     }).join("");
-    document.getElementById("receipt-panel").innerHTML = `
-      <div class="rp-head">
-        <div class="rp-title">留子厨房 LZ Kitchen</div>
-        <div class="rp-sub">${t("newOrder")} ${o.id}</div>
+    document.getElementById("pay-panel").innerHTML = `
+      <div class="sp-head">
+        <div class="sp-title">留子厨房 LZ Kitchen</div>
+        <div class="sp-sub">${t("newOrder")} ${o.id}</div>
       </div>
-      <div class="rp-meta">
+      <div class="sp-meta">
         <div>${t("orderTime")}: ${o.time}</div>
-        <div>${t("room")}: ${o.room || t("none")}</div>
-        <div>${t("deliveryLbl")}: ${t(o.delivery)}</div>
+        <div>${t("room")}: ${o.room}</div>
+        <div>${t("slotLbl")}: ${o.slot}</div>
       </div>
-      <div class="rp-items">${items}</div>
-      <div class="rp-note">${t("noteLbl")}: ${o.note || t("none")}</div>
-      <div class="rp-total"><span>${t("totalLbl")}</span><span>${fmtPrice(o.totalCny, o.totalGbp)}</span></div>`;
+      <div class="sp-items">${items}</div>
+      <div class="sp-note">${t("noteLbl")}: ${o.note || t("none")}</div>
+      <div class="sp-total"><span>${t("totalLbl")}</span><span>${fmtPrice(o.totalCny, o.totalGbp)}</span></div>`;
   }
 
-  async function generateReceipt() {
-    if (cart.length === 0) { toast(t("empty")); return; }
-    currentOrder = buildOrder();
-    renderReceiptPanel(currentOrder);
-    go("receipt");
-    copyOrderText();
+  function renderPayMethods() {
+    const qrs = ["wechat", "alipay"].map(key => `
+      <div class="qr-box">
+        <img src="${PAY_CONFIG.qr[key]}" alt="${t(key)}" onerror="this.style.display='none'">
+        <span>${t(key)}</span>
+      </div>`).join("");
+    document.getElementById("pay-list").innerHTML = `
+      <div class="pay-card pay-group">
+        <div class="pay-info">
+          <div class="pay-name">${t("rmb")}</div>
+          <div class="pay-note">${t("wechat")} / ${t("alipay")}</div>
+        </div>
+        <div class="qr-row">${qrs}</div>
+      </div>
+      <div class="pay-card pay-group">
+        <div class="pay-info">
+          <div class="pay-name">${t("gbp")}</div>
+          <div class="pay-note">${t("monzo")}</div>
+          <a class="pay-link" href="${PAY_CONFIG.links.monzo}" target="_blank" rel="noopener">${t("payNow")}</a>
+        </div>
+      </div>`;
+  }
 
-    const panel = document.getElementById("receipt-panel");
-    const img = document.getElementById("receipt-img");
+  async function finishOrder() {
+    if (!currentOrder || submitting) return;
+    const btn = document.getElementById("b-paid");
+    submitting = true;
+    btn.disabled = true;
+    btn.textContent = t("submitting");
+
+    const payload = {
+      orderId: currentOrder.id,
+      orderTime: currentOrder.time,
+      room: currentOrder.room,
+      deliverySlot: currentOrder.slot,
+      note: currentOrder.note,
+      itemsText: orderItemsText(currentOrder),
+      totalCny: currentOrder.totalCny,
+      totalGbp: currentOrder.totalGbp
+    };
+
     try {
-      if (typeof html2canvas === "undefined") throw new Error("lib missing");
-      const canvas = await html2canvas(panel, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
-      img.src = canvas.toDataURL("image/png");
-      img.style.display = "block";
-      panel.style.display = "none";
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify(payload)
+      });
+      cart = [];
+      renderDone();
+      go("done");
     } catch (e) {
-      img.style.display = "none";
-      panel.style.display = "";
-      toast(t("imgFail"));
+      toast(t("submitFail"));
+      btn.disabled = false;
+      btn.textContent = t("paid");
+    } finally {
+      submitting = false;
     }
   }
 
-  async function copyOrderText() {
-    if (!currentOrder) return;
-    const text = buildOrderText(currentOrder);
-    try {
-      await navigator.clipboard.writeText(text);
-      toast(t("copied"));
-    } catch (e) {
-      const ta = document.createElement("textarea");
-      ta.value = text; document.body.appendChild(ta);
-      ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
-      toast(t("copied"));
-    }
+  function renderDone() {
+    document.getElementById("done-title").textContent = t("done");
+    document.getElementById("done-sub").textContent = t("doneSub");
+    document.getElementById("done-ref").textContent = `${t("orderRef")}: ${currentOrder ? currentOrder.id : ""}`;
   }
 
   let timer;
@@ -720,7 +716,6 @@
     timer = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
-  initDelivery();
   applyStaticI18n();
   renderMenu();
 </script>
